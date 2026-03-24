@@ -52,7 +52,11 @@ def probe_video(video_path):
         "-show_streams", "-show_format",
         str(video_path)
     ]
-    result = subprocess.run(cmd, capture_output=True, text=True, check=True)
+    result = subprocess.run(
+        cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE, text=True, check=True,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    )
     data = json.loads(result.stdout)
 
     video_stream = None

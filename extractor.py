@@ -41,7 +41,8 @@ def extract_frames(video_path, frame_count, temp_dir=None, progress_callback=Non
         progress_callback("Extracting frames...")
 
     result = subprocess.run(
-        cmd, capture_output=True, text=True,
+        cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE, text=True,
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
 
