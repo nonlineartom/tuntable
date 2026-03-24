@@ -6,27 +6,39 @@ import tempfile
 from utils import find_ffmpeg, probe_video
 
 
-def extract_frames(video_path, frame_count, temp_dir=None, progress_callback=None):
+def extract_frames(video_path, frame_count, temp_dir=None, progress_callback=None,
+                   start_frame=0, end_frame=None):
     """Extract `frame_count` evenly-spaced frames from a video.
 
+    If start_frame and end_frame are provided, only extracts from that range.
     Returns a list of file paths to the extracted JPEG frames, sorted in order.
     """
     ffmpeg = find_ffmpeg()
     info = probe_video(video_path)
     total_frames = info["total_frames"]
 
-    if total_frames < frame_count:
-        frame_count = total_frames
-
-    interval = max(1, total_frames // frame_count)
-
     if temp_dir is None:
-        temp_dir = tempfile.mkdtemp(prefix="tuntable_")
+        temp_dir = tempfile.mkdtemp(prefix="relathed_")
 
     output_pattern = os.path.join(temp_dir, "frame_%04d.jpg")
 
-    # Single-pass extraction using the select filter
-    select_expr = f"not(mod(n\\,{interval}))"
+    # Determine frame range and interval
+    if end_frame is not None and end_frame > start_frame:
+        range_frames = end_frame - start_frame
+        if range_frames < frame_count:
+            frame_count = range_frames
+        interval = max(1, range_frames // frame_count)
+        # Only select frames within the trimmed range, evenly spaced
+        select_expr = (
+            f"between(n\\,{start_frame}\\,{end_frame})"
+            f"*not(mod(n-{start_frame}\\,{interval}))"
+        )
+    else:
+        if total_frames < frame_count:
+            frame_count = total_frames
+        interval = max(1, total_frames // frame_count)
+        select_expr = f"not(mod(n\\,{interval}))"
+
     cmd = [
         ffmpeg, "-y",
         "-i", str(video_path),
@@ -38,7 +50,10 @@ def extract_frames(video_path, frame_count, temp_dir=None, progress_callback=Non
     ]
 
     if progress_callback:
-        progress_callback("Extracting frames...")
+        if end_frame is not None:
+            progress_callback("Extracting frames from trimmed range...")
+        else:
+            progress_callback("Extracting frames...")
 
     result = subprocess.run(
         cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,

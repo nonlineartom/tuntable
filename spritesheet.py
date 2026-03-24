@@ -38,12 +38,21 @@ def create_sprite_sheet(frames, output_path, fmt="JPEG", quality=80, progress_ca
             "Reduce frame count or frame width."
         )
 
-    sheet = Image.new("RGB", (sheet_w, sheet_h), (255, 255, 255))
+    # Use RGBA canvas if frames have alpha (background removal)
+    has_alpha = frames[0].mode == "RGBA"
+    if has_alpha:
+        sheet = Image.new("RGBA", (sheet_w, sheet_h), (0, 0, 0, 0))
+    else:
+        sheet = Image.new("RGB", (sheet_w, sheet_h), (255, 255, 255))
 
     for i, frame in enumerate(frames):
         col = i % columns
         row = i // columns
-        sheet.paste(frame, (col * frame_w, row * frame_h))
+        pos = (col * frame_w, row * frame_h)
+        if has_alpha:
+            sheet.paste(frame, pos, frame)  # use alpha as mask
+        else:
+            sheet.paste(frame, pos)
 
     save_kwargs = {}
     if fmt == "JPEG":
@@ -54,6 +63,10 @@ def create_sprite_sheet(frames, output_path, fmt="JPEG", quality=80, progress_ca
         save_kwargs = {"quality": quality, "method": 4}
         if not output_path.lower().endswith(".webp"):
             output_path += ".webp"
+    elif fmt == "PNG":
+        save_kwargs = {"optimize": True}
+        if not output_path.lower().endswith(".png"):
+            output_path += ".png"
 
     sheet.save(output_path, fmt, **save_kwargs)
 

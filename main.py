@@ -1,4 +1,4 @@
-"""Tuntable — 360° Product Viewer Generator. Entry point."""
+"""Relathed — a second turn. 360° Product Viewer Generator. Entry point."""
 
 import sys
 import os
@@ -16,12 +16,12 @@ if getattr(sys, "frozen", False):
 else:
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from gui import TuntableApp
+from gui import RelathedApp
 
 
 def main():
     root = tk.Tk()
-    app = TuntableApp(root)
+    app = RelathedApp(root)
     root.mainloop()
 
 

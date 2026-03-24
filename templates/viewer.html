@@ -1,5 +1,5 @@
 <!--
-  TUNTABLE 360° Product Viewer for Squarespace
+  RELATHED 360° Product Viewer for Squarespace
   ==============================================
   HOW TO USE:
   1. Upload your sprite sheet image to Squarespace (via the asset library or image block)
@@ -15,15 +15,15 @@
   - INTERACTION: {{INTERACTION_MODE}} (drag, hover, or both)
 -->
 
-<div id="tuntable-viewer-360" style="max-width:{{FRAME_WIDTH}}px;margin:0 auto;">
+<div id="relathed-viewer-360" style="max-width:{{FRAME_WIDTH}}px;margin:0 auto;">
   <style>
-    #tuntable-viewer-360 {
+    #relathed-viewer-360 {
       position: relative;
       width: 100%;
       user-select: none;
       -webkit-user-select: none;
     }
-    #tuntable-viewer-360 .tv-canvas {
+    #relathed-viewer-360 .tv-canvas {
       position: relative;
       width: 100%;
       padding-bottom: {{ASPECT_RATIO}}%;
@@ -34,10 +34,10 @@
       cursor: grab;
       overflow: hidden;
     }
-    #tuntable-viewer-360 .tv-canvas.tv-dragging {
+    #relathed-viewer-360 .tv-canvas.tv-dragging {
       cursor: grabbing;
     }
-    #tuntable-viewer-360 .tv-canvas.tv-loading {
+    #relathed-viewer-360 .tv-canvas.tv-loading {
       background-color: #f0f0f0;
       animation: tv-pulse 1.5s ease-in-out infinite;
     }
@@ -45,7 +45,7 @@
       0%, 100% { opacity: 1; }
       50% { opacity: 0.7; }
     }
-    #tuntable-viewer-360 .tv-hint {
+    #relathed-viewer-360 .tv-hint {
       position: absolute;
       bottom: 12px;
       left: 50%;
@@ -60,7 +60,7 @@
       opacity: 1;
       transition: opacity 0.5s ease;
     }
-    #tuntable-viewer-360 .tv-hint.tv-hidden {
+    #relathed-viewer-360 .tv-hint.tv-hidden {
       opacity: 0;
     }
   </style>
@@ -79,7 +79,7 @@
         sensitivity: 4
       };
 
-      var el = document.querySelector('#tuntable-viewer-360 .tv-canvas');
+      var el = document.querySelector('#relathed-viewer-360 .tv-canvas');
       var hint = el.querySelector('.tv-hint');
       var currentFrame = 0;
       var dragging = false;

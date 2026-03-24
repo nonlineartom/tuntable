@@ -1,4 +1,4 @@
-name: Build Tuntable
+name: Build Relathed
 
 on:
   push:
@@ -18,17 +18,17 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install Pillow static-ffmpeg pyinstaller
+          pip install Pillow static-ffmpeg pyinstaller rembg onnxruntime opencv-python-headless numpy scikit-image
 
       - name: Build EXE
         run: |
-          pyinstaller build/tuntable_win.spec
+          pyinstaller build/relathed_win.spec
 
       - name: Upload EXE artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Tuntable-Windows
-          path: dist/Tuntable.exe
+          name: Relathed-Windows
+          path: dist/Relathed.exe
           retention-days: 90
 
   build-macos:
@@ -43,19 +43,19 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install Pillow static-ffmpeg pyinstaller
+          pip install Pillow static-ffmpeg pyinstaller rembg onnxruntime opencv-python-headless numpy scikit-image
 
       - name: Build macOS app
         run: |
-          pyinstaller build/tuntable_mac.spec
+          pyinstaller build/relathed_mac.spec
 
       - name: Zip app bundle
         run: |
-          cd dist && zip -r Tuntable-macOS.zip Tuntable.app
+          cd dist && zip -r Relathed-macOS.zip Relathed.app
 
       - name: Upload macOS artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Tuntable-macOS
-          path: dist/Tuntable-macOS.zip
+          name: Relathed-macOS
+          path: dist/Relathed-macOS.zip
           retention-days: 90
