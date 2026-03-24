@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+dist/
+build/Tuntable/
+build/Tuntable.app/
+*.egg-info/
+.DS_Store
