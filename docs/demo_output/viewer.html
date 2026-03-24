@@ -1,0 +1,182 @@
+<!--
+  TUNTABLE 360° Product Viewer for Squarespace
+  ==============================================
+  HOW TO USE:
+  1. Upload your sprite sheet image to Squarespace (via the asset library or image block)
+  2. Copy the image URL from Squarespace
+  3. Replace PASTE_YOUR_IMAGE_URL_HERE below with your image URL
+  4. Paste this entire code block into a Squarespace "Code Block" on your product page
+  5. Save and publish!
+
+  Settings (edit if needed):
+  - FRAME_COUNT: 36
+  - COLUMNS: 6
+  - ROWS: 6
+  - INTERACTION: both (drag, hover, or both)
+-->
+
+<div id="tuntable-viewer-360" style="max-width:800px;margin:0 auto;">
+  <style>
+    #tuntable-viewer-360 {
+      position: relative;
+      width: 100%;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #tuntable-viewer-360 .tv-canvas {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      background-image: url('PASTE_YOUR_IMAGE_URL_HERE');
+      background-size: 600% 600%;
+      background-position: 0% 0%;
+      background-repeat: no-repeat;
+      cursor: grab;
+      overflow: hidden;
+    }
+    #tuntable-viewer-360 .tv-canvas.tv-dragging {
+      cursor: grabbing;
+    }
+    #tuntable-viewer-360 .tv-canvas.tv-loading {
+      background-color: #f0f0f0;
+      animation: tv-pulse 1.5s ease-in-out infinite;
+    }
+    @keyframes tv-pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+    #tuntable-viewer-360 .tv-hint {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.6);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.5s ease;
+    }
+    #tuntable-viewer-360 .tv-hint.tv-hidden {
+      opacity: 0;
+    }
+  </style>
+
+  <div class="tv-canvas tv-loading" touch-action="pan-y">
+    <div class="tv-hint">Drag to rotate</div>
+  </div>
+
+  <script>
+    (function() {
+      var cfg = {
+        frames: 36,
+        cols: 6,
+        rows: 6,
+        mode: 'both',
+        sensitivity: 4
+      };
+
+      var el = document.querySelector('#tuntable-viewer-360 .tv-canvas');
+      var hint = el.querySelector('.tv-hint');
+      var currentFrame = 0;
+      var dragging = false;
+      var startX = 0;
+      var startFrame = 0;
+      var interacted = false;
+
+      function showFrame(index) {
+        index = ((index % cfg.frames) + cfg.frames) % cfg.frames;
+        currentFrame = index;
+        var col = index % cfg.cols;
+        var row = Math.floor(index / cfg.cols);
+        var xPct = cfg.cols > 1 ? (col / (cfg.cols - 1)) * 100 : 0;
+        var yPct = cfg.rows > 1 ? (row / (cfg.rows - 1)) * 100 : 0;
+        el.style.backgroundPosition = xPct + '% ' + yPct + '%';
+      }
+
+      function hideHint() {
+        if (!interacted) {
+          interacted = true;
+          hint.classList.add('tv-hidden');
+        }
+      }
+
+      // Preload sprite sheet
+      var img = new Image();
+      img.onload = function() {
+        el.classList.remove('tv-loading');
+      };
+      img.src = el.style.backgroundImage
+        ? el.style.backgroundImage.replace(/url\(['"]?/, '').replace(/['"]?\)/, '')
+        : (function() {
+            var cs = window.getComputedStyle(el);
+            return cs.backgroundImage.replace(/url\(['"]?/, '').replace(/['"]?\)/,'');
+          })();
+
+      // --- Drag mode ---
+      function onPointerDown(e) {
+        if (cfg.mode === 'hover') return;
+        dragging = true;
+        startX = e.clientX || (e.touches && e.touches[0].clientX) || 0;
+        startFrame = currentFrame;
+        el.classList.add('tv-dragging');
+        hideHint();
+      }
+
+      function onPointerMove(e) {
+        var clientX = e.clientX || (e.touches && e.touches[0].clientX) || 0;
+
+        if (dragging && cfg.mode !== 'hover') {
+          var delta = clientX - startX;
+          var frameDelta = Math.floor(delta / cfg.sensitivity);
+          showFrame(startFrame + frameDelta);
+          if (e.cancelable) e.preventDefault();
+          return;
+        }
+
+        // Hover mode
+        if (!dragging && (cfg.mode === 'hover' || cfg.mode === 'both')) {
+          var rect = el.getBoundingClientRect();
+          var relX = (clientX - rect.left) / rect.width;
+          relX = Math.max(0, Math.min(1, relX));
+          var frameIndex = Math.floor(relX * cfg.frames);
+          if (frameIndex >= cfg.frames) frameIndex = cfg.frames - 1;
+          showFrame(frameIndex);
+          hideHint();
+        }
+      }
+
+      function onPointerUp() {
+        dragging = false;
+        el.classList.remove('tv-dragging');
+      }
+
+      // Mouse events
+      el.addEventListener('mousedown', onPointerDown);
+      el.addEventListener('mousemove', onPointerMove);
+      document.addEventListener('mouseup', onPointerUp);
+
+      // Touch events
+      el.addEventListener('touchstart', function(e) {
+        onPointerDown(e.touches[0] ? { clientX: e.touches[0].clientX } : e);
+      }, { passive: true });
+
+      el.addEventListener('touchmove', function(e) {
+        if (dragging) {
+          onPointerMove(e);
+        }
+      }, { passive: false });
+
+      el.addEventListener('touchend', onPointerUp);
+
+      // Set touch-action via JS as well for broad compatibility
+      el.style.touchAction = 'pan-y';
+
+      // Show first frame
+      showFrame(0);
+    })();
+  </script>
+</div>
